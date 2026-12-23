@@ -3,7 +3,9 @@ import hashlib
 import json
 import os
 import sys
+import threading
 import time
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 import discord
@@ -13,6 +15,26 @@ from utils.config import (
     BOT_NAME, DEFAULT_PREFIX, INVITE_URL, OWNER_IDS, SUPPORT_SERVER, WEBSITE,
     DEVELOPER_NAME,
 )
+
+# --- Render Web Service Keep-Alive Server ---
+class _KeepAliveHandler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(b"Bot is running!")
+
+    def log_message(self, format, *args):
+        return  # Logs clean rakhne ke liye HTTP request logs band
+
+
+def _run_keep_alive():
+    port = int(os.environ.get("PORT", 10000))
+    server = HTTPServer(("0.0.0.0", port), _KeepAliveHandler)
+    server.serve_forever()
+
+
+threading.Thread(target=_run_keep_alive, daemon=True).start()
+# --------------------------------------------
 
 COGS = [
     "cogs.prefix",
@@ -117,6 +139,10 @@ class XEON(commands.Bot):
             ),
             status=STATUS_MAP[_load_status()],
         )
+        # Fix for: AttributeError: 'XEON' object has no attribute 'shard_ids'
+        self.shard_ids = [0]
+        self.shard_count = 1
+
         self.status_name = _load_status()
         self.start_time = time.time()
         self.BOT_NAME = BOT_NAME
