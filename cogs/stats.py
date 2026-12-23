@@ -40,7 +40,7 @@ class Stats(commands.Cog):
         cpu_pct   = psutil.cpu_percent(interval=0.1)
         py_ver    = platform.python_version()
         dpy_ver   = discord.__version__
-        shards    = self.bot.shard_count or 1
+        shards    = getattr(self.bot, "shard_count", None) or 1
         cur_shard = getattr(ctx.guild, "shard_id", 0) if ctx.guild else 0
         total_cmd = len(list(self.bot.walk_commands()))
         os_str    = f"{platform.system()} {platform.release()}"
