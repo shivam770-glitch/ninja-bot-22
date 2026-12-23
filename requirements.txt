@@ -1,0 +1,8 @@
+discord.py[voice]>=2.7.1
+python-dotenv>=1.0.0
+aiosqlite>=0.20.0
+aiohttp>=3.9.0
+psutil>=5.9.0
+Pillow>=10.0.0
+yt-dlp>=2025.1.1
+lavalink>=5.0.0
